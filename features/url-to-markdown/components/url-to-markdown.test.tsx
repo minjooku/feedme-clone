@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import Home from "@/app/page";
+import { UrlToMarkdown } from "./url-to-markdown";
 
 test("빈 화면은 비활성 변환 버튼과 예시 주소 버튼을 보여 준다", () => {
-  render(<Home />);
+  render(<UrlToMarkdown />);
 
   expect(screen.getByRole("button", { name: "변환" })).toBeDisabled();
   expect(screen.queryByRole("button", { name: "지우기" })).not.toBeInTheDocument();
@@ -12,7 +12,7 @@ test("빈 화면은 비활성 변환 버튼과 예시 주소 버튼을 보여 �
 });
 
 test("주소를 입력하면 변환 버튼이 켜지고 X로 지우면 빈 상태로 돌아간다", () => {
-  render(<Home />);
+  render(<UrlToMarkdown />);
   const input = screen.getByLabelText("변환할 페이지 주소");
 
   fireEvent.change(input, { target: { value: "https://stephango.com/saw" } });

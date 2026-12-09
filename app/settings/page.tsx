@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { getCurrentUser } from "@/features/auth/server";
+import { getCurrentUser } from "@/lib/supabase/current-user";
 import { ProfileForm } from "@/features/profile";
 import { getMyProfile } from "@/features/profile/server";
 

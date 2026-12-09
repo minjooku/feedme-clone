@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlertIcon, LinkIcon, Loader2Icon, XIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -28,8 +28,15 @@ type State =
   | { status: "error"; error: ConvertError }
   | { status: "result"; page: ConvertedPage; id: number };
 
-export function UrlToMarkdown() {
-  const [url, setUrl] = useState("");
+type UrlToMarkdownProps = {
+  /** 처음 열 때 이 주소를 바로 변환한다(예: 로그인 뒤 돌아왔을 때) */
+  initialUrl?: string;
+  /** 결과 머리 카드 오른쪽 위에 둘 버튼. 화면을 조합하는 쪽이 채운다 */
+  renderResultAction?: (page: ConvertedPage) => React.ReactNode;
+};
+
+export function UrlToMarkdown({ initialUrl, renderResultAction }: UrlToMarkdownProps = {}) {
+  const [url, setUrl] = useState(initialUrl ?? "");
   const [state, setState] = useState<State>({ status: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
   const resultCount = useRef(0);
@@ -58,6 +65,14 @@ export function UrlToMarkdown() {
         : { status: "error", error: data.error },
     );
   }
+
+  const startedInitial = useRef(false);
+  useEffect(() => {
+    if (!initialUrl || startedInitial.current) return;
+    startedInitial.current = true;
+    void convert(initialUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 첫 화면에서 한 번만 변환한다
+  }, [initialUrl]);
 
   function reset() {
     setUrl("");
@@ -142,7 +157,9 @@ export function UrlToMarkdown() {
 
       {state.status === "loading" && <LoadingView />}
       {state.status === "error" && <ErrorView error={state.error} />}
-      {state.status === "result" && <ResultView key={state.id} page={state.page} />}
+      {state.status === "result" && (
+        <ConvertedResult key={state.id} page={state.page} action={renderResultAction?.(state.page)} />
+      )}
     </div>
   );
 }
@@ -158,12 +175,21 @@ function ResultLayout({ head, side, body }: { head: React.ReactNode; side: React
   );
 }
 
-function ResultView({ page }: { page: ConvertedPage }) {
+/** 변환 결과 화면(머리 카드·본문·내보내기). 저장한 글 열기 화면도 이 구성을 그대로 쓴다 */
+export function ConvertedResult({
+  page,
+  action,
+  note,
+}: {
+  page: ConvertedPage;
+  action?: React.ReactNode;
+  note?: React.ReactNode;
+}) {
   const markdown = useMemo(() => buildExportMarkdown(page), [page]);
 
   return (
     <ResultLayout
-      head={<ResultHeader page={page} />}
+      head={<ResultHeader page={page} action={action} note={note} />}
       side={<ExportPanel title={page.title} wordCount={page.wordCount} markdown={markdown} />}
       body={
         <Card>
