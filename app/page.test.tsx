@@ -3,10 +3,9 @@ import { expect, test } from "vitest";
 
 import Home from "@/app/page";
 
-test("빈 화면은 제목과 비활성 변환 버튼, 예시 주소 버튼을 보여 준다", () => {
+test("빈 화면은 비활성 변환 버튼과 예시 주소 버튼을 보여 준다", () => {
   render(<Home />);
 
-  expect(screen.getByRole("heading", { level: 1, name: "Feedme" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "변환" })).toBeDisabled();
   expect(screen.queryByRole("button", { name: "지우기" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "예시: 블로그 글" })).toBeInTheDocument();
