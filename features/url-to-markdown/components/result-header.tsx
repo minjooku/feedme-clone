@@ -10,24 +10,36 @@ function formatPublished(published: string): string {
   return new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" }).format(date);
 }
 
-export function ResultHeader({ page }: { page: ConvertedPage }) {
+/** action: 오른쪽 위 버튼 자리, note: 주소 아래 안내 자리. 화면을 조합하는 쪽이 채운다 */
+export function ResultHeader({
+  page,
+  action,
+  note,
+}: {
+  page: ConvertedPage;
+  action?: React.ReactNode;
+  note?: React.ReactNode;
+}) {
   const published = formatPublished(page.published);
 
   return (
     <Card>
       <CardContent className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          {page.favicon && (
-            // eslint-disable-next-line @next/next/no-img-element -- 임의 사이트 아이콘이라 next/image 대상이 아니다
-            <img src={page.favicon} alt="" className="size-4 rounded-sm" />
-          )}
-          <span>{page.site}</span>
-          {published && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{published}</span>
-            </>
-          )}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {page.favicon && (
+              // eslint-disable-next-line @next/next/no-img-element -- 임의 사이트 아이콘이라 next/image 대상이 아니다
+              <img src={page.favicon} alt="" className="size-4 rounded-sm" />
+            )}
+            <span>{page.site}</span>
+            {published && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{published}</span>
+              </>
+            )}
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
         </div>
         <h2 className="font-heading text-2xl leading-tight font-semibold tracking-tight text-balance">
           {page.title}
@@ -39,6 +51,7 @@ export function ResultHeader({ page }: { page: ConvertedPage }) {
             {page.url}
           </a>
         </p>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </CardContent>
     </Card>
   );

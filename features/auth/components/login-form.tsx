@@ -13,7 +13,8 @@ import { createClient } from "@/lib/supabase/client";
 
 import { AFTER_AUTH_PATH } from "../constants";
 
-export function LoginForm() {
+/** notice: 로그인하러 온 이유를 알려 주는 안내(예: 저장하려다 온 경우) */
+export function LoginForm({ notice }: { notice?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export function LoginForm() {
       <CardContent>
         <form onSubmit={handleLogin}>
           <FieldGroup>
+            {notice && <p className="rounded-lg bg-muted px-3 py-2.5 text-sm">{notice}</p>}
             <Field>
               <FieldLabel htmlFor="email">이메일</FieldLabel>
               <Input

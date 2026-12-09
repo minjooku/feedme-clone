@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 로그인해야 들어갈 수 있는 경로
-const PROTECTED_PATHS = ["/settings"];
+const PROTECTED_PATHS = ["/settings", "/saved"];
 
 /** 요청마다 Supabase 세션을 갱신하고, 보호 경로에 로그인 없이 오면 로그인 화면으로 보낸다 */
 export async function updateSession(request: NextRequest) {
